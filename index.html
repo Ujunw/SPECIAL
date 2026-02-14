@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Mr. J 🌹</title>
+
+    <meta property="og:title" content="A Special Message for J">
+    <meta property="og:description" content="Only for your eyes. Complete the challenge to unlock.">
+    <meta property="og:image" content="thumbnail.jpg">
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --bg-midnight: #0a0e14; 
+            --card-navy: #161b22; 
+            --electric-blue: #0077b6; 
+            --silver: #e0e1dd; 
+            --slate-gray: #415a77; 
+            --accent: #38bdf8;
+        }
+
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-midnight);
+            height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            overflow: hidden;
+            color: var(--silver);
+        }
+
+        /* Sparkles Background */
+        .sparkle-bg {
+            position: absolute; color: rgba(224, 225, 221, 0.3);
+            font-size: 15px; animation: float 6s linear infinite;
+            opacity: 0; z-index: 1;
+        }
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0.8; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        .container, .screen {
+            background: var(--card-navy); 
+            padding: 30px;
+            border-radius: 12px; 
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+            width: 85%; max-width: 380px;
+            text-align: center; z-index: 10;
+            transition: all 0.5s ease;
+            border: 1px solid rgba(224, 225, 221, 0.1);
+            position: absolute;
+        }
+
+        .hidden { display: none !important; opacity: 0; transform: translateY(20px); }
+
+        h1, h2 { color: var(--silver); font-size: 1.4rem; margin-bottom: 20px; font-weight: 600; }
+        p { color: #a1a1aa; line-height: 1.6; font-size: 1rem; margin-bottom: 20px; }
+
+        button, .btn-opt {
+            background: var(--electric-blue); color: white; border: none;
+            padding: 14px 20px; border-radius: 6px;
+            font-weight: 600; cursor: pointer; transition: 0.3s;
+            text-transform: uppercase; letter-spacing: 1px;
+            width: 100%; margin-top: 10px;
+        }
+        button:hover { background: #0096c7; transform: translateY(-2px); }
+        .btn-opt { background: #1f2937; margin-bottom: 0; }
+        .highlight { background: var(--accent); color: var(--bg-midnight); }
+
+        /* Game Specifics */
+        .quiz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
+        
+        .scratch-container { position: relative; width: 280px; height: 280px; margin: 0 auto 15px; border-radius: 8px; overflow: hidden; }
+        #scratch-canvas { position: absolute; top: 0; left: 0; z-index: 2; cursor: crosshair; }
+        .hidden-content img { width: 100%; height: 100%; object-fit: cover; }
+
+        .slider-box { margin: 25px 0; }
+        input[type="range"] { width: 100%; accent-color: var(--accent); }
+        .percent-text { font-size: 2rem; font-weight: bold; color: var(--accent); margin: 10px 0; }
+
+        .wheel-box { position: relative; width: 200px; height: 200px; margin: 20px auto; }
+        .wheel {
+            width: 100%; height: 100%; border-radius: 50%;
+            background: conic-gradient(#0077b6 0% 25%, #38bdf8 25% 50%, #1e293b 50% 75%, #415a77 75% 100%);
+            transition: transform 4s cubic-bezier(0.1, 0, 0.2, 1);
+            border: 4px solid var(--silver);
+        }
+        .marker { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 20px solid white; z-index: 11; }
+
+        /* Photo Stage */
+        .photo-gallery { display: flex; flex-direction: column; gap: 15px; margin-bottom: 20px; }
+        .photo-gallery img { width: 100%; border-radius: 8px; border: 1px solid var(--slate-gray); box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+
+        input[type="text"] {
+            width: 100%; padding: 12px; box-sizing: border-box; background: #0d1117;
+            border: 1px solid var(--slate-gray); border-radius: 6px; color: white; margin-bottom: 15px;
+        }
+
+        #pass-error { color: #ff4d4d; font-size: 0.8rem; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop>
+        <source src="AdeleLovesong.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="sparkles-container"></div>
+
+    <div id="screen-0" class="container">
+        <div style="font-size: 45px; margin-bottom: 20px;">🔒</div>
+        <h1>Security Access</h1>
+        <p>Enter the secret passcode to unlock your message.</p>
+        <input type="text" id="passcodeInput" placeholder="Hint: Ask me 😉" style="text-transform: uppercase; text-align: center;">
+        <button onclick="checkPasscode()">Unlock</button>
+        <p id="pass-error" class="hidden">Incorrect Passcode. Try again!</p>
+    </div>
+
+    <div id="screen-1" class="container hidden">
+        <div style="font-size: 45px; margin-bottom: 20px;">💎</div>
+        <h1>Hey, Handsome</h1>
+        <p>I have a challenge for you... you must complete every stage to see my message😉.</p>
+        <button onclick="startApp()">Accept Challenge</button>
+    </div>
+
+    <div id="screen-2" class="screen hidden">
+        <h2>Stage 1: The Quiz</h2>
+        <p>On a scale of 1 to 100, how much do I care about you?</p>
+        <div class="quiz-grid">
+            <button class="btn-opt" onclick="wrongQuiz('Not even close!')">20%</button>
+            <button class="btn-opt" onclick="wrongQuiz('Try harder...')">47%</button>
+            <button class="btn-opt" onclick="wrongQuiz('Getting warmer!')">89%</button>
+            <button class="btn-opt highlight" onclick="nextScreen(3)">100% ❤️</button>
+        </div>
+    </div>
+
+    <div id="screen-3" class="screen hidden">
+        <h2>Stage 2: Hidden Memory</h2>
+        <p>Scratch the silver box to reveal the photo before moving on.</p>
+        <div class="scratch-container">
+            <canvas id="scratch-canvas" width="300" height="300"></canvas>
+            <div class="hidden-content">
+                <img src="memory.jpg" alt="Memory">
+            </div>
+        </div>
+        <button id="scratch-next" class="hidden" onclick="nextScreen(4)">Stage 3</button>
+    </div>
+
+    <div id="screen-4" class="screen hidden">
+        <h2>Stage 3: The Love Meter</h2>
+        <p>Slide it to the absolute maximum to unlock the next part.</p>
+        <div class="slider-box">
+            <input type="range" min="0" max="100" value="0" id="loveSlider" oninput="updateSlider(this.value)">
+            <div class="percent-text"><span id="percent">0</span>%</div>
+        </div>
+        <button id="slider-next" class="hidden" onclick="nextScreen(5)">Unlock Stage 4</button>
+    </div>
+
+    <div id="screen-5" class="screen hidden">
+        <h2>Stage 4: The Wheel</h2>
+        <p>Spin to see how many hugs are waiting for you.</p>
+        <div class="wheel-box">
+            <div id="wheel" class="wheel"></div>
+            <div class="marker"></div>
+        </div>
+        <button id="spin-btn" onclick="spinWheel()">Spin the Wheel</button>
+    </div>
+
+    <div id="screen-6" class="container hidden">
+        <h2>Just a few favorites...</h2>
+        <div class="photo-gallery">
+            <img src="ScreenSaver.jpg" alt="Memory 1">
+        </div>
+        <button onclick="nextScreen(7)">Continue ➡️</button>
+    </div>
+
+    <div id="screen-7" class="container hidden">
+        <h1>For You, Jerry... 📝</h1>
+        <p id="typewriter-1"></p>
+        <p id="typewriter-2" style="font-weight: bold; color: var(--accent);"></p>
+        <button id="letter-next-btn" class="hidden" onclick="nextScreen(8)">Final Step</button>
+    </div>
+
+    <div id="screen-8" class="container hidden">
+        <h1>I Love You ❤️</h1>
+        <p style="font-size: 0.9rem; color: var(--slate-gray);">What's on your mind?</p>
+        <input type="text" id="replyInput" placeholder="Write your reply here...">
+        <button onclick="sendWhatsApp()">Send to Her 💌</button>
+    </div>
+
+<script>
+    const audio = document.getElementById('bgMusic');
+    const SECRET_PASSWORD = "EGUSI";
+
+    // Your Messages
+    const message1 = "I know we don't talk every single day, but I wanted you to know that you're still very much on my mind. Every time we do catch up, it reminds me why I liked you in the first place.";
+    const message2 = "You're special to me, J, and I hope this puts a smile on your face today.";
+    let charIndex = 0;
+
+    function checkPasscode() {
+        const input = document.getElementById('passcodeInput').value.toUpperCase();
+        const errorMsg = document.getElementById('pass-error');
+        if (input === SECRET_PASSWORD) {
+            nextScreen(1);
+        } else {
+            errorMsg.classList.remove('hidden');
+            const container = document.getElementById('screen-0');
+            container.style.transform = "translateX(10px)";
+            setTimeout(() => container.style.transform = "translateX(-10px)", 100);
+            setTimeout(() => container.style.transform = "translateX(0)", 200);
+        }
+    }
+
+    function startApp() {
+        audio.currentTime = 90; 
+        audio.play().catch(e => console.log("Audio play blocked."));
+        nextScreen(2);
+    }
+
+    function nextScreen(id) {
+        document.querySelectorAll('.container, .screen').forEach(el => {
+            el.classList.add('hidden');
+            el.style.opacity = '0';
+        });
+        const next = document.getElementById('screen-' + id);
+        next.classList.remove('hidden');
+        setTimeout(() => { next.style.opacity = '1'; }, 50);
+
+        if(id === 3) initScratch();
+        if(id === 7) startTyping(); 
+        if(id === 8) heartRain();
+    }
+
+    function startTyping() {
+        const speed = 50; 
+        const text1 = document.getElementById("typewriter-1");
+        const text2 = document.getElementById("typewriter-2");
+        charIndex = 0; // Reset index for clean start
+
+        function type() {
+            if (charIndex < message1.length) {
+                text1.innerHTML += message1.charAt(charIndex);
+                charIndex++;
+                setTimeout(type, speed);
+            } else {
+                setTimeout(typeSecond, 500);
+            }
+        }
+
+        let charIndex2 = 0;
+        function typeSecond() {
+            if (charIndex2 < message2.length) {
+                text2.innerHTML += message2.charAt(charIndex2);
+                charIndex2++;
+                setTimeout(typeSecond, speed);
+            } else {
+                document.getElementById('letter-next-btn').classList.remove('hidden');
+            }
+        }
+        type();
+    }
+
+    function wrongQuiz(msg) { alert(msg); }
+
+    function initScratch() {
+        const canvas = document.getElementById('scratch-canvas');
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#415a77';
+        ctx.fillRect(0, 0, 300, 300);
+        let scratchedPixels = 0;
+        let isDrawing = false;
+
+        const scratch = (e) => {
+            if (!isDrawing) return;
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX || (e.touches && e.touches[0].clientX)) - rect.left;
+            const y = (e.clientY || (e.touches && e.touches[0].clientY)) - rect.top;
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.beginPath(); ctx.arc(x, y, 25, 0, Math.PI * 2); ctx.fill();
+            scratchedPixels++;
+            if (scratchedPixels > 50) document.getElementById('scratch-next').classList.remove('hidden');
+        };
+        canvas.addEventListener('mousedown', () => isDrawing = true);
+        canvas.addEventListener('mouseup', () => isDrawing = false);
+        canvas.addEventListener('mousemove', scratch);
+        canvas.addEventListener('touchstart', () => isDrawing = true);
+        canvas.addEventListener('touchmove', scratch);
+    }
+
+    function updateSlider(val) {
+        document.getElementById('percent').innerText = val;
+        if (val == 100) document.getElementById('slider-next').classList.remove('hidden');
+        else document.getElementById('slider-next').classList.add('hidden');
+    }
+
+    function spinWheel() {
+        const btn = document.getElementById('spin-btn');
+        btn.disabled = true;
+        const wheel = document.getElementById('wheel');
+        const deg = Math.floor(3000 + Math.random() * 3000);
+        wheel.style.transform = `rotate(${deg}deg)`;
+        setTimeout(() => {
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#0077b6', '#38bdf8', '#ffffff'] });
+            alert("The answer is: Infinitely! ❤️");
+            nextScreen(6);
+        }, 4500);
+    }
+
+    function heartRain() {
+        for (let i = 0; i < 20; i++) {
+            setTimeout(() => {
+                const heart = document.createElement('div');
+                heart.innerHTML = '❤️';
+                heart.style.position = 'fixed';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.top = '-5vh';
+                heart.style.fontSize = Math.random() * 20 + 20 + 'px';
+                heart.style.zIndex = '1000';
+                heart.style.transition = 'transform 3s linear, opacity 3s';
+                document.body.appendChild(heart);
+                
+                setTimeout(() => {
+                    heart.style.transform = `translateY(110vh) rotate(${Math.random() * 360}deg)`;
+                    heart.style.opacity = '0';
+                }, 100);
+                
+                setTimeout(() => heart.remove(), 3000);
+            }, i * 150);
+        }
+    }
+
+    function createSparkle() {
+        const sparkle = document.createElement('div');
+        sparkle.classList.add('sparkle-bg');
+        sparkle.innerHTML = '✧'; 
+        sparkle.style.left = Math.random() * 100 + 'vw';
+        document.getElementById('sparkles-container').appendChild(sparkle);
+        setTimeout(() => sparkle.remove(), 6000);
+    }
+    setInterval(createSparkle, 350);
+
+    function sendWhatsApp() {
+        const reply = document.getElementById('replyInput').value;
+        const phoneNumber = "2349161609632";
+        const text = `Hey! I just finished all your stages. ${reply}`;
+        window.open(`https://wa.me/${phoneNumber}?text=${encodeURIComponent(text)}`);
+    }
+</script>
+</body>
+</html>
